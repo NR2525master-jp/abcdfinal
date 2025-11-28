@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico?ver=2">
+    <title>龍馬一閃ABCD馬券術ファイナル</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        /* カード共通スタイル */
+        .card {
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* テキストエリアのリサイズ設定 */
+        textarea {
+            resize: vertical;
+        }
+
+        /* ABCD評価馬の枠別表示 */
+        .waku-card {
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .waku-a {
+            border-left-color: #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #ffffff 100%);
+        }
+
+        .waku-b {
+            border-left-color: #8b5cf6;
+            background: linear-gradient(135deg, #ddd6fe 0%, #ffffff 100%);
+        }
+
+        .waku-c {
+            border-left-color: #3b82f6;
+            background: linear-gradient(135deg, #bfdbfe 0%, #ffffff 100%);
+        }
+
+        .waku-d {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, #bbf7d0 0%, #ffffff 100%);
+        }
+        
+        /* AA, BBなどのサブ評価のスタイル (A, B, C, Dに合わせた色で薄く表示) */
+        .sub-horse-label {
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.25rem;
+            margin-left: 0.5rem;
+            white-space: nowrap;
+        }
+
+        /* ★★★ 1枠（白）サブ評価馬専用のCSSクラス (最終修正箇所) ★★★ */
+        .waku-1-sub-label {
+            background-color: #ffffff; /* 背景を白に戻す */
+            color: #1f2937; /* text-gray-800 相当の黒っぽい色 */
+            border: 1px solid #d1d5db; /* 境界線を追加して視認性を補助 */
+        }
+        /* ★★★ 修正終わり ★★★ */
+
+        /* 組み合わせ表示の改善 */
+        .combination-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .combination-item {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            transition: all 0.2s ease;
+            word-break: break-all;
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+        }
+
+        .combination-item:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* エラーメッセージ */
+        .error-message {
+            color: #ef4444;
+            font-weight: 500;
+        }
+
+        /* レスポンシブ調整 */
+        @media (max-width: 768px) {
+            .combination-item {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.75rem;
+                min-height: 40px;
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8 lg:p-10">
+    <div class="max-w-6xl mx-auto bg-white p-6 sm:p-8 md:p-10 card">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">龍馬一閃</h1>
+            <p class="text-lg text-gray-600 mb-2">ABCD馬券術ザ★ファイナル</p>
+            <p class="text-sm text-green-600 font-medium">中央競馬・地方競馬対応</p>
+        </header>
+
+        <main>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <section class="p-6 bg-green-50 card">
+                    <h2 class="text-xl font-semibold text-green-800 mb-4">単勝オッズデータ</h2>
+                    <textarea
+                        id="tanshoInput"
+                        rows="8"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-800 text-sm"
+                        placeholder="単勝オッズデータを貼り付け&#10;（枠・馬番・馬名が必要です）"
+                    ></textarea>
+                </section>
+
+                <section class="p-6 bg-blue-50 card">
+                    <h2 class="text-xl font-semibold text-blue-800 mb-4">枠連オッズデータ</h2>
+                    <textarea
+                        id="wakurenInput"
+                        rows="8"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 text-sm"
+                        placeholder="枠連オッズデータを貼り付け&#10;（人気、オッズが必要です）"
+                    ></textarea>
+                </section>
+
+                <section class="p-6 bg-purple-50 card">
+                    <h2 class="text-xl font-semibold text-purple-800 mb-4">馬連オッズデータ</h2>
+                    <textarea
+                        id="umarenInput"
+                        rows="8"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-800 text-sm"
+                        placeholder="馬連オッズデータを貼り付け&#10;（組番が必要です）"
+                    ></textarea>
+                </section>
+            </div>
+
+            <div class="text-center mb-8">
+                <button
+                    id="analyzeButton"
+                    class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 shadow-lg"
+                >
+                    予想出力
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                
+                <section class="p-6 bg-gray-100 card border-b-4 border-gray-400">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">▶ 堅い指数 </h3>
+                    <div id="sdResult" class="text-center text-gray-600 py-4">
+                        予想出力ボタンを押すと指数が表示されます。
+                    </div>
+                </section>
+
+                <section class="p-6 bg-yellow-50 card">
+                    <h3 class="text-2xl font-semibold text-yellow-700 mb-6">▶ ABCD評価馬一覧 </h3>
+                    <div id="abcdResult" class="min-h-[150px] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="col-span-full text-center text-gray-600 py-8">
+                            <p>予想出力ボタンを押すと結果が表示されます。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="p-6 bg-red-50 card">
+                    <h3 class="text-2xl font-semibold text-red-700 mb-6">▶ 狙い目</h3>
+                    <div id="bettingRuleDisplay" class="text-lg font-medium text-red-800 mb-4"></div>
+                    <div id="combinationResult" class="min-h-[150px]">
+                        <div class="text-center text-gray-600 py-8">
+                            <p>予想出力ボタンを押すと結果が表示されます。</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="text-center mt-8 text-gray-500 text-sm">
+            <p>&copy; 2025 龍馬一閃～ABCD馬券術ザ★ファイナル～. All rights reserved.</p>
+        </footer>
+    </div>
+
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const wakurenInput = document.getElementById('wakurenInput');
+            const tanshoInput = document.getElementById('tanshoInput');
+            const umarenInput = document.getElementById('umarenInput');
+            const analyzeButton = document.getElementById('analyzeButton');
+            const sdResult = document.getElementById('sdResult');
+            const abcdResult = document.getElementById('abcdResult');
+            const combinationResult = document.getElementById('combinationResult');
+            const bettingRuleDisplay = document.getElementById('bettingRuleDisplay');
+
+            // --- メイン処理 ---
+            analyzeButton.addEventListener('click', () => {
+                clearResults();
+                try {
+                    const wakurenData = wakurenInput.value.trim();
+                    const tanshoData = tanshoInput.value.trim();
+                    const umarenData = umarenInput.value.trim();
+
+                    if (!wakurenData || !tanshoData || !umarenData) {
+                        showError('すべてのデータを入力してください。');
+                        return;
+                    }
+
+                    // 1. データ解析 (枠連オッズ, 単勝馬枠マッピング, 馬連出現頻度)
+                    const wakuren = parseWakurenData(wakurenData);
+                    const tansho = parseTanshoData(tanshoData);
+                    const umaren = parseUmarenData(umarenData);
+                    
+                    if (!wakuren.success || !tansho.success || !umaren.success) {
+                        showError(wakuren.error || tansho.error || umaren.error);
+                        return;
+                    }
+                    
+                    // 2. 堅い指数計算 (②対応)
+                    const standardDeviation = calculateStandardDeviation(wakuren.odds);
+                    displaySDResult(standardDeviation);
+
+                    // 3. 全評価馬の決定(③対応)
+                    const allEvaluations = determineAllEvaluatedHorses(umaren.horseCounts, tansho.wakubanMapping);
+                    displayABCDResult(allEvaluations);
+
+                    // 4. 買い目生成と表示 (④対応)
+                    const bettingTargets = generateBettingTargets(standardDeviation, allEvaluations);
+                    displayBettingTargets(bettingTargets, standardDeviation);
+
+                } catch (error) {
+                    showError('データ処理中にエラーが発生しました: ' + error.message);
+                }
+            });
+
+            function clearResults() {
+                sdResult.innerHTML = '計算中...';
+                abcdResult.innerHTML = '<div class="col-span-full text-center text-gray-600 py-8"><p>結果を更新中...</p></div>';
+                combinationResult.innerHTML = '<div class="text-center text-gray-600 py-8"><p>結果を更新中...</p></div>';
+                bettingRuleDisplay.innerHTML = '';
+            }
+            
+            // --- ユーティリティ関数 ---
+
+            function showError(message) {
+                const errorMessageHtml = `<div class="text-center py-8"><p class="error-message">${message}</p></div>`;
+                sdResult.innerHTML = errorMessageHtml;
+                abcdResult.innerHTML = errorMessageHtml;
+                combinationResult.innerHTML = errorMessageHtml;
+                bettingRuleDisplay.innerHTML = '';
+            }
+
+            // --- (改修②対応) 堅い指数計算関数 ---
+            function calculateStandardDeviation(oddsList) {
+                if (oddsList.length < 2) return 0;
+                
+                const validOdds = oddsList.map(o => parseFloat(o)).filter(o => !isNaN(o) && o > 0);
+                if (validOdds.length === 0) return 0;
+
+                const mean = validOdds.reduce((a, b) => a + b, 0) / validOdds.length;
+                const variance = validOdds.reduce((sum, current) => sum + Math.pow(current - mean, 2), 0) / validOdds.length;
+                
+                return Math.sqrt(variance).toFixed(2);
+            }
+            
+            function displaySDResult(sd) {
+                sdResult.innerHTML = `<p class="text-3xl font-extrabold text-gray-900">${sd}</p>
+                                     <p class="text-base text-gray-700 mt-1">この指数が12.0以上で堅いレース傾向と判定されます。</p>`;
+            }
+
+            // --- データ解析関数 (変更なし) ---
+            function parseWakurenData(rawData) {
+                try {
+                    const lines = rawData.split('\n');
+                    const odds = [];
+                    let headerFound = false;
+                    let oddsIndex = -1, ninkiIndex = -1;
+
+                    for (const line of lines) {
+                        if (line.trim() === '' || line.includes('人気上位から') || line.includes('上位') ||
+                            line.includes('枠連複') || line.includes('件') || line.includes('現在')) {
+                            continue;
+                        }
+
+                        const parts = line.split('\t');
+
+                        if (!headerFound) {
+                            if (parts.includes('人気') && parts.includes('オッズ')) {
+                                oddsIndex = parts.indexOf('オッズ');
+                                ninkiIndex = parts.indexOf('人気');
+                                headerFound = true;
+                                continue;
+                            }
+                        }
+
+                        if (!headerFound || oddsIndex === -1 || ninkiIndex === -1) {
+                            continue;
+                        }
+
+                        if (parts.length > Math.max(oddsIndex, ninkiIndex)) {
+                            const rank = parseInt(parts[ninkiIndex], 10);
+                            const oddValue = parts[oddsIndex];
+                            
+                            if (rank >= 1 && rank <= 10 && oddValue && !isNaN(parseFloat(oddValue))) {
+                                odds.push(oddValue);
+                            }
+                        }
+                    }
+
+                    if (odds.length === 0) {
+                        return { success: false, error: '有効な枠連オッズデータ（1-10人気）が見つかりませんでした。' };
+                    }
+
+                    return { success: true, odds: odds };
+                } catch (error) {
+                    return { success: false, error: '枠連データの解析に失敗しました: ' + error.message };
+                }
+            }
+
+            function parseTanshoData(rawData) {
+                try {
+                    const lines = rawData.split('\n');
+                    const wakubanMapping = {}; 
+                    let headerFound = false;
+                    let wakubanIndex = -1, umabanIndex = -1, umameiIndex = -1;
+
+                    for (const line of lines) {
+                        if (line.trim() === '' || line.includes('単勝・複勝') || line.includes('現在')) continue;
+
+                        const parts = line.split('\t');
+
+                        if (!headerFound) {
+                            if (parts.includes('枠') && parts.includes('馬番') && parts.includes('馬名')) {
+                                wakubanIndex = parts.indexOf('枠');
+                                umabanIndex = parts.indexOf('馬番');
+                                umameiIndex = parts.indexOf('馬名');
+                                headerFound = true;
+                                continue;
+                            }
+                        }
+
+                        if (!headerFound || wakubanIndex === -1 || umabanIndex === -1 || umameiIndex === -1) continue;
+
+                        if (parts.length > Math.max(wakubanIndex, umabanIndex, umameiIndex)) {
+                            const wakubanText = parts[wakubanIndex];
+                            const umaban = parseInt(parts[umabanIndex], 10);
+                            const umamei = parts[umameiIndex].trim(); 
+
+                            if (wakubanText && !isNaN(umaban) && umamei) {
+                                const wakubanMatch = wakubanText.toString().match(/\d+/);
+                                if (wakubanMatch) {
+                                    const wakubanNum = parseInt(wakubanMatch[0], 10);
+                                    
+                                    if (!wakubanMapping[wakubanNum]) {
+                                        wakubanMapping[wakubanNum] = [];
+                                    }
+                                    wakubanMapping[wakubanNum].push({ umaban, umamei });
+                                }
+                            }
+                        }
+                    }
+
+                    if (Object.keys(wakubanMapping).length === 0) {
+                        return { success: false, error: '有効な単勝データが見つかりませんでした。' };
+                    }
+
+                    return { success: true, wakubanMapping };
+                } catch (error) {
+                    return { success: false, error: '単勝データの解析に失敗しました: ' + error.message };
+                }
+            }
+
+            function parseUmarenData(rawData) {
+                try {
+                    const lines = rawData.split('\n');
+                    const horseCounts = {};
+                    let totalHorseOccurrences = 0;
+                    let headerFound = false;
+                    let kumiawaseIndex = -1;
+
+                    for (const line of lines) {
+                        if (line.trim() === '' || line.includes('人気上位から') || line.includes('上位') ||
+                            line.includes('連オッズ') || line.includes('件') || line.includes('馬連')) {
+                            continue;
+                        }
+
+                        const parts = line.split('\t');
+
+                        if (!headerFound) {
+                            if (parts.includes('組合せ') || parts.includes('組番')) {
+                                kumiawaseIndex = parts.indexOf('組合せ') !== -1 ? parts.indexOf('組合せ') : parts.indexOf('組番');
+                                headerFound = true;
+                                continue;
+                            }
+                        }
+
+                        if (!headerFound || kumiawaseIndex === -1) continue;
+
+                        if (parts.length > kumiawaseIndex) {
+                            const kumiban = parts[kumiawaseIndex];
+
+                            if (kumiban && kumiban.includes('-')) {
+                                const horseNumbers = kumiban.split('-').map(Number);
+
+                                for (const horseNum of horseNumbers) {
+                                    if (!isNaN(horseNum)) {
+                                        horseCounts[horseNum] = (horseCounts[horseNum] || 0) + 1;
+                                        totalHorseOccurrences++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (totalHorseOccurrences === 0) {
+                        return { success: false, error: '有効な馬連データが見つかりませんでした。' };
+                    }
+
+                    return { success: true, horseCounts };
+                } catch (error) {
+                    return { success: false, error: '馬連データの解析に失敗しました: ' + error.message };
+                }
+            }
+
+            // --- (改修③対応) 全評価馬決定関数 (変更なし) ---
+            function determineAllEvaluatedHorses(horseCounts, wakubanMapping) {
+                const sortedHorses = Object.entries(horseCounts)
+                    .map(([horseNum, count]) => ({
+                        horseNumber: parseInt(horseNum, 10),
+                        count: count,
+                        wakuban: null,
+                        umamei: ''
+                    }))
+                    .sort((a, b) => b.count - a.count);
+
+                // 馬番に枠番と馬名を付与
+                for (const horse of sortedHorses) {
+                    for (const [wakuban, horses] of Object.entries(wakubanMapping)) {
+                        const horseData = horses.find(h => h.umaban === horse.horseNumber);
+                        if (horseData) {
+                            horse.wakuban = parseInt(wakuban, 10);
+                            horse.umamei = horseData.umamei;
+                            break;
+                        }
+                    }
+                }
+
+                const allEvaluations = {}; 
+                const usedWakubans = new Set();
+                const frameLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+                let frameIndex = 0;
+                
+                // A-H枠の決定
+                for (const horse of sortedHorses) {
+                    if (frameIndex >= frameLabels.length) break;
+
+                    if (horse.wakuban && !usedWakubans.has(horse.wakuban)) {
+                        const label = frameLabels[frameIndex];
+                        usedWakubans.add(horse.wakuban);
+                        
+                        // 枠内の馬を出現頻度順にソート（出現頻度がない場合は馬番順）
+                        const frameHorses = (wakubanMapping[horse.wakuban] || [])
+                            .map(h => ({
+                                umaban: h.umaban,
+                                umamei: h.umamei,
+                                count: horseCounts[h.umaban] || 0
+                            }))
+                            .sort((a, b) => b.count - a.count || a.umaban - b.umaban);
+
+                        allEvaluations[label] = {
+                            wakuban: horse.wakuban,
+                            topHorse: frameHorses[0] || null, 
+                            subHorses: frameHorses.slice(1) 
+                        };
+                        frameIndex++;
+                    }
+                }
+
+                return allEvaluations;
+            }
+
+            function displayABCDResult(allEvaluations) {
+                const framesToDisplay = ['A', 'B', 'C', 'D'];
+                const frameClasses = { A: 'waku-a', B: 'waku-b', C: 'waku-c', D: 'waku-d' };
+                let html = '';
+                let foundAny = false;
+                
+                framesToDisplay.forEach(frame => {
+                    const data = allEvaluations[frame];
+                    if (data && data.topHorse) {
+                        foundAny = true;
+                        
+                        // AA, AAA...の情報を生成
+                        const subHorseLabels = data.subHorses.map((h, index) => {
+                            const subLabel = frame + frame + (index >= 2 ? frame : ''); // AA, AAA...
+                            
+                            // 1枠に静的クラス
+                            let extraClass = '';
+                            let bgColorClass = `bg-${getWakuColor(data.wakuban)}-600/70`;
+                            let textColorClass = 'text-white';
+
+                            if (data.wakuban === 1) { // 1枠(白)の場合
+                                extraClass = 'waku-1-sub-label'; // bg-w,ft-b
+                                bgColorClass = ''; // スタイルタグのクラスでカバー
+                                textColorClass = ''; 
+                            }
+                            // 1枠に静的クラスここまで
+
+                            return `<span class="sub-horse-label ${textColorClass} ${bgColorClass} ${extraClass}" title="${h.umamei}">${subLabel}: ${h.umaban}番</span>`;
+                        }).join('');
+
+                        html += `<div class="waku-card ${frameClasses[frame]}">`;
+                        html += `<div class="flex items-start justify-between mb-2">`;
+                        html += `<h4 class="text-xl font-bold text-gray-800">${frame}枠 (枠番${data.wakuban})</h4>`;
+                        html += `<span class="text-sm bg-gray-100 px-2 py-1 rounded-full whitespace-nowrap">出現${data.topHorse.count}回</span>`;
+                        html += `</div>`;
+                        
+                        html += `<div class="flex items-center mb-1">`;
+                        html += `<span class="font-bold text-lg text-gray-900 mr-2">${data.topHorse.umaban}番</span>`;
+                        html += `<span class="text-base text-gray-700">${data.topHorse.umamei}</span>`;
+                        html += `</div>`;
+
+                        if (subHorseLabels) {
+                            html += `<div class="mt-2 pt-2 border-t border-gray-200 flex flex-wrap gap-2">`;
+                            html += subHorseLabels;
+                            html += `</div>`;
+                        }
+                        html += `</div>`;
+                    }
+                });
+
+                if (!foundAny) {
+                    html = '<div class="col-span-full text-center text-gray-600 py-8"><p class="error-message">ABCD枠を決定できませんでした。</p></div>';
+                }
+
+                abcdResult.innerHTML = html;
+            }
+
+            // ヘルパー: 枠番から色クラスを取得 (表示用)
+            function getWakuClass(wakuban) {
+                const wakuClasses = { 1: 'bg-white', 2: 'bg-black', 3: 'bg-red-500', 4: 'bg-blue-500', 5: 'bg-yellow-500', 6: 'bg-green-500', 7: 'bg-orange-500', 8: 'bg-pink-500' };
+                return wakuClasses[wakuban] || 'bg-gray-500';
+            }
+            
+            // ヘルパー: 枠番からTailwindの色名を取得 (サブ馬の背景色用)
+            function getWakuColor(wakuban) {
+                const colorMap = { 1: 'white', 2: 'gray', 3: 'red', 4: 'blue', 5: 'yellow', 6: 'green', 7: 'orange', 8: 'pink' };
+                return colorMap[wakuban] || 'gray';
+            }
+
+
+            // --- (改修④対応) 買い目生成と表示関数  ---
+            function generateBettingTargets(sd, allEvaluations) {
+                const standardDeviation = parseFloat(sd);
+                const isHard = standardDeviation >= 12.0;
+
+                const getHorse = (label) => {
+                    if (label.length === 1) { // A, B, C, D, E, F, G
+                        return allEvaluations[label]?.topHorse;
+                    } else if (label.length >= 2) { // AA, BB, CC... (2番手以降)
+                        const primaryLabel = label[0];
+                        return allEvaluations[primaryLabel]?.subHorses[0];
+                    }
+                    return null;
+                };
+
+                const targets = [];
+                const rule = isHard ? '堅い傾向' : '通常傾向';
+
+                if (isHard) {
+                    const horses = ['A', 'B', 'C', 'D'].map(getHorse).filter(h => h).map(h => h.umaban);
+                    if (horses.length === 4) {
+                        targets.push({ rule: rule, label: '軸4頭', value: horses.join(' - ') });
+                    } else {
+                        targets.push({ rule: rule, label: '軸4頭', value: 'データ不足' });
+                    }
+
+                } else {
+                    const combinationLabels = [
+                        ['AA', 'A'],
+                        ['BB', 'B'],
+                        ['E', 'C'],
+                        ['F', 'D'],
+                        ['G', 'A']
+                    ];
+                    
+                    combinationLabels.forEach(([label1, label2]) => {
+                        const h1 = getHorse(label1);
+                        const h2 = getHorse(label2);
+
+                        if (h1 && h2) {
+                            const horseNumbers = [h1.umaban, h2.umaban].sort((a, b) => a - b).join('-');
+                            targets.push({
+                                rule: rule,
+                                label: `${label1}-${label2}`,
+                                value: horseNumbers
+                            });
+                        } else {
+                            
+                            targets.push({
+                                rule: rule,
+                                label: `${label1}-${label2}`,
+                                value: '該当なし'
+                            });
+                        }
+                    });
+                }
+                
+                return targets;
+            }
+
+            function displayBettingTargets(targets, sd) {
+                const standardDeviation = parseFloat(sd);
+                const isHard = standardDeviation >= 12.0;
+                const rule = isHard ? '堅い傾向' : '通常傾向';
+
+                bettingRuleDisplay.innerHTML = `適用ルール: <span class="${isHard ? 'text-red-600' : 'text-blue-600'} font-bold">${rule}</span>`;
+                
+                if (targets.length === 0 || targets.every(t => t.value === 'データ不足')) {
+                    combinationResult.innerHTML = '<div class="text-center py-8"><p class="error-message">買い目生成に必要な評価馬が不足しています。</p></div>';
+                    return;
+                }
+                
+                let html = '<div class="combination-list">';
+
+                if (isHard) {
+                    const target = targets.find(t => t.label === '軸4頭');
+                    if (target) {
+                         html += `<div class="combination-item bg-red-100 border-red-300 font-extrabold text-red-800 col-span-full">
+                                    軸4頭: ${target.value}
+                                 </div>`;
+                    }
+                } else {
+                    targets.forEach(target => {
+                        html += `<div class="combination-item ${target.value === 'データ不足' ? 'text-gray-500 bg-gray-50' : 'text-gray-800 bg-blue-50'}">
+                                    <span class="font-bold mr-2">${target.label}:</span>
+                                    <span class="${target.value === 'データ不足' ? 'font-normal' : 'font-extrabold text-lg'}">${target.value}</span>
+                                </div>`;
+                    });
+                }
+
+                html += '</div>';
+                combinationResult.innerHTML = html;
+            }
+
+        });
+    </script>
+</body>
+</html>

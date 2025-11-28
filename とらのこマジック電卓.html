@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>とらのこマジック電卓</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .race-title {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 25px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .input-row:hover {
+            background: #e9ecef;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        select, input[type="number"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100px;
+        }
+
+        input[type="number"] {
+            width: 120px;
+        }
+
+        .result {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .add-btn {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #138496;
+        }
+
+        .calc-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .calc-btn:hover {
+            background: #5568d3;
+        }
+
+        .next-btn {
+            background: #764ba2;
+            color: white;
+        }
+
+        .next-btn:hover {
+            background: #5f3d82;
+        }
+
+        .summary {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 6px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .summary-item:last-child {
+            margin-bottom: 0;
+            font-weight: bold;
+            font-size: 18px;
+            padding-top: 10px;
+            border-top: 2px solid #ffc107;
+        }
+
+        .race-history {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-radius: 8px;
+        }
+
+        .race-history h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐴 とらのこマジック電卓</h1>
+        <div class="race-title" id="raceTitle">第1回戦</div>
+        
+        <div id="inputContainer"></div>
+        
+        <div class="button-group">
+            <button class="add-btn" onclick="addInputRow()">＋ 馬を追加</button>
+            <button class="calc-btn" onclick="calculate()">計算</button>
+            <button class="next-btn" onclick="nextRace()">次レース</button>
+        </div>
+
+        <div id="summary" class="summary" style="display: none;">
+            <div class="summary-item">
+                <span>総投資金額:</span>
+                <span id="totalInvestment">0円</span>
+            </div>
+            <div class="summary-item">
+                <span>予想回収金額（的中時）:</span>
+                <span id="expectedReturn">0円</span>
+            </div>
+        </div>
+
+        <div id="raceHistory" class="race-history" style="display: none;">
+            <h3>レース履歴</h3>
+            <div id="historyContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let raceNumber = 1;
+        let previousTotalInvestment = 0;
+        let raceHistory = [];
+
+        function init() {
+            addInputRow();
+        }
+
+        function addInputRow() {
+            const container = document.getElementById('inputContainer');
+            const row = document.createElement('div');
+            row.className = 'input-row';
+            
+            row.innerHTML = `
+                <div class="input-group">
+                    <label>馬番</label>
+                    <select class="horse-number">
+                        ${Array.from({length: 18}, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>単勝オッズ</label>
+                    <input type="number" class="odds" step="0.1" min="1.0" placeholder="例: 3.5">
+                </div>
+                <div class="result" style="display: none;">
+                    <span class="investment-amount">0円</span>
+                </div>
+            `;
+            
+            container.appendChild(row);
+        }
+
+        function calculate() {
+            const rows = document.querySelectorAll('.input-row');
+            const oddsInputs = document.querySelectorAll('.odds');
+            
+            let validInputs = 0;
+            let oddsValues = [];
+            
+            oddsInputs.forEach(input => {
+                const value = parseFloat(input.value);
+                if (!isNaN(value) && value > 0) {
+                    validInputs++;
+                    oddsValues.push(value);
+                }
+            });
+
+            if (validInputs === 0) {
+                alert('単勝オッズを入力してください');
+                return;
+            }
+
+            // 計算ロジック: 単勝オッズ × xi = 総投資金額(S) × 3
+            // すべての馬で払い戻し額が等しくなるように投資額を配分
+            // 払い戻し額 R = オッズi × xi = S × 3 （すべてのiで共通）
+            // よって xi = R / オッズi
+            // S = Σxi = Σ(R / オッズi) = R × Σ(1/オッズi)
+            // R = S × 3 を代入すると
+            // S = S × 3 × Σ(1/オッズi)
+            // 1 = 3 × Σ(1/オッズi)
+            
+            // Rを基準値として設定し、xiを計算してからSを求める
+            const sumInverseOdds = oddsValues.reduce((sum, odds) => sum + (1 / odds), 0);
+            
+            let targetReturn; // 目標払い戻し額 R
+            if (raceNumber === 1) {
+                // 1回戦: 適切な払い戻し額を設定
+                // 例: 最小投資額が100円以上になるように
+                const minOdds = Math.min(...oddsValues);
+                // 最小オッズに対する投資額を100円以上にする
+                // R / minOdds >= 100 より R >= 100 × minOdds
+                targetReturn = 100 * minOdds;
+                // さらに適度な金額にするため調整
+                targetReturn = Math.max(1000, targetReturn);
+            } else {
+                // 2回戦以降: 前回の総投資金額 × 1.5 × 3 を払い戻し額に
+                targetReturn = previousTotalInvestment * 1.5 * 3;
+            }
+
+            let investments = [];
+            let totalBeforeRounding = 0;
+
+            // 各馬の投資額を計算: xi = R / オッズi
+            oddsValues.forEach(odds => {
+                let investment = targetReturn / odds;
+                totalBeforeRounding += investment;
+                investment = Math.ceil(investment / 100) * 100; // 100円単位で切り上げ
+                investments.push(investment);
+            });
+
+            // 実際の総投資額を計算（切り上げ後）
+            let totalInvestment = investments.reduce((sum, inv) => sum + inv, 0);
+            
+            // 実際の払い戻し額を計算（各馬で確認）
+            const actualReturns = investments.map((inv, idx) => inv * oddsValues[idx]);
+            const expectedReturn = totalInvestment * 3;
+
+            let index = 0;
+            rows.forEach(row => {
+                const oddsInput = row.querySelector('.odds');
+                const resultDiv = row.querySelector('.result');
+                const amountSpan = row.querySelector('.investment-amount');
+                
+                const odds = parseFloat(oddsInput.value);
+                
+                if (!isNaN(odds) && odds > 0) {
+                    const investment = investments[index];
+                    amountSpan.textContent = `${investment.toLocaleString()}円`;
+                    resultDiv.style.display = 'block';
+                    index++;
+                } else {
+                    resultDiv.style.display = 'none';
+                }
+            });
+
+            // サマリー表示
+            document.getElementById('totalInvestment').textContent = `${totalInvestment.toLocaleString()}円`;
+            document.getElementById('expectedReturn').textContent = `${expectedReturn.toLocaleString()}円`;
+            document.getElementById('summary').style.display = 'block';
+
+            previousTotalInvestment = totalInvestment;
+        }
+
+        function nextRace() {
+            if (previousTotalInvestment === 0) {
+                alert('先に計算を実行してください');
+                return;
+            }
+
+            // 現在のレース情報を履歴に保存
+            const rows = document.querySelectorAll('.input-row');
+            const currentRaceData = [];
+            rows.forEach(row => {
+                const horseNum = row.querySelector('.horse-number').value;
+                const odds = row.querySelector('.odds').value;
+                const amount = row.querySelector('.investment-amount').textContent;
+                if (odds) {
+                    currentRaceData.push({ horseNum, odds, amount });
+                }
+            });
+
+            raceHistory.push({
+                race: raceNumber,
+                data: currentRaceData,
+                total: previousTotalInvestment
+            });
+
+            displayHistory();
+
+            // 次のレースへ
+            raceNumber++;
+            document.getElementById('raceTitle').textContent = `第${raceNumber}回戦`;
+            document.getElementById('inputContainer').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            addInputRow();
+        }
+
+        function displayHistory() {
+            const historyContainer = document.getElementById('historyContainer');
+            historyContainer.innerHTML = '';
+
+            raceHistory.forEach(race => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let dataHTML = race.data.map(d => 
+                    `馬番${d.horseNum} (オッズ${d.odds}) → ${d.amount}`
+                ).join('<br>');
+                
+                historyItem.innerHTML = `
+                    <strong>第${race.race}回戦</strong><br>
+                    ${dataHTML}<br>
+                    <strong>総投資金額: ${race.total.toLocaleString()}円</strong>
+                `;
+                
+                historyContainer.appendChild(historyItem);
+            });
+
+            document.getElementById('raceHistory').style.display = 'block';
+        }
+
+        init();
+    </script>
+</body>
+</html>
