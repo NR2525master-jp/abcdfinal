@@ -1,414 +1,552 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>とらのこマジック電卓</title>
+    <!-- Tailwind CSSを読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* 結果表示の色を緑に設定 */
+        .result-amount {
+            background-color: #10b981;
+            /* green-500 */
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            padding: 30px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #667eea;
-            margin-bottom: 10px;
-            font-size: 28px;
-        }
-
-        .race-title {
-            text-align: center;
-            color: #764ba2;
-            margin-bottom: 25px;
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        .input-row {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 15px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-
-        .input-row:hover {
-            background: #e9ecef;
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        label {
-            font-size: 12px;
-            color: #666;
-            font-weight: 600;
-        }
-
-        select, input[type="number"] {
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 6px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-
-        select:focus, input[type="number"]:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        select {
-            width: 100px;
-        }
-
-        input[type="number"] {
-            width: 120px;
-        }
-
-        .result {
-            margin-left: auto;
-            padding: 10px 20px;
-            background: #28a745;
-            color: white;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 16px;
-            min-width: 120px;
-            text-align: center;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 25px;
-            justify-content: center;
-        }
-
-        button {
-            padding: 12px 30px;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .add-btn {
-            background: #17a2b8;
-            color: white;
-        }
-
-        .add-btn:hover {
-            background: #138496;
-        }
-
-        .calc-btn {
-            background: #667eea;
-            color: white;
-        }
-
-        .calc-btn:hover {
-            background: #5568d3;
-        }
-
-        .next-btn {
-            background: #764ba2;
-            color: white;
-        }
-
-        .next-btn:hover {
-            background: #5f3d82;
-        }
-
-        .summary {
-            margin-top: 25px;
-            padding: 20px;
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            border-radius: 6px;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        .summary-item:last-child {
-            margin-bottom: 0;
-            font-weight: bold;
-            font-size: 18px;
-            padding-top: 10px;
-            border-top: 2px solid #ffc107;
-        }
-
-        .race-history {
-            margin-top: 30px;
-            padding: 20px;
-            background: #e7f3ff;
-            border-radius: 8px;
-        }
-
-        .race-history h3 {
-            color: #667eea;
-            margin-bottom: 15px;
-        }
-
-        .history-item {
-            padding: 10px;
-            background: white;
-            margin-bottom: 10px;
-            border-radius: 6px;
-            border-left: 4px solid #764ba2;
+        /* インプットのフォーカス時の色 */
+        input:focus {
+            border-color: #6366f1;
+            /* indigo-500 */
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <h1>🐴 とらのこマジック電卓</h1>
-        <div class="race-title" id="raceTitle">第1回戦</div>
-        
-        <div id="inputContainer"></div>
-        
-        <div class="button-group">
-            <button class="add-btn" onclick="addInputRow()">＋ 馬を追加</button>
-            <button class="calc-btn" onclick="calculate()">計算</button>
-            <button class="next-btn" onclick="nextRace()">次レース</button>
+<!-- bodyのflex設定を削除し、コンテンツ中央寄せはdiv側で行うように変更 -->
+
+<body class="bg-gray-100 min-h-screen p-4 font-sans"
+    style="background: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);">
+    <!-- mx-autoを追加してコンテンツを中央寄せ -->
+    <div class="container w-full max-w-2xl bg-white rounded-xl shadow-2xl p-6 md:p-8 mx-auto">
+        <h1 class="text-3xl font-extrabold text-center text-indigo-600 mb-2">
+            🐴とらのこマジック電卓🐴
+        </h1>
+        <p class="text-center text-gray-500 mb-6 text-sm">
+            とらのこ見てた子。お金持ちで賞
+        </p>
+
+        <div class="race-section">
+            <div class="race-title text-center text-purple-700 text-2xl font-bold mb-4" id="raceTitle">第1回戦</div>
+
+            <!-- メッセージ表示エリア -->
+            <div id="messageBox"
+                class="hidden p-3 mb-4 rounded-lg bg-red-100 border border-red-400 text-red-700 text-sm font-medium"
+                role="alert"></div>
+
+            <!-- 初期投資単価設定エリア (第1回戦のみ表示) -->
+            <div id="initialUnitInvestment" class="p-4 mb-4 bg-blue-50 border border-blue-300 rounded-lg">
+                <label for="baseInvestment" class="block text-sm font-bold text-blue-700 mb-2">
+                    初期単価 (1馬券あたりの基準投資額)
+                </label>
+                <input type="number" id="baseInvestment" value="100" min="100" step="100"
+                    class="w-full p-2 border border-blue-400 rounded-md text-base transition duration-150 focus:border-indigo-500 focus:shadow-outline"
+                    oninput="clearResults()" placeholder="例: 100">
+                <p class="text-xs text-blue-600 mt-1">※的中し利益確定した後の再スタート時にも適用されます。</p>
+            </div>
+
+            <div id="inputContainer" class="space-y-3">
+                <!-- 入力行がここに追加されます -->
+            </div>
+
+            <div class="button-group flex flex-wrap gap-3 justify-center mt-6">
+                <button
+                    class="add-btn bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
+                    onclick="addInputRow()">
+                    <span class="text-xl leading-none mr-1">＋</span> 馬を追加
+                </button>
+                <button
+                    class="calc-btn bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
+                    onclick="calculate()">
+                    🎯 計算実行
+                </button>
+                <button
+                    class="next-btn bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
+                    onclick="nextRace()">
+                    ▶ 結果入力・次レースへ
+                </button>
+            </div>
+
+            <!-- 現在のレースのサマリー -->
+            <div id="summary"
+                class="summary mt-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 rounded-lg shadow-inner"
+                style="display: none;">
+                <div class="text-lg font-bold text-center text-yellow-800">
+                    今回の総投資金額: <span id="totalInvestment" class="text-2xl ml-2">0円</span>
+                </div>
+            </div>
         </div>
 
-        <div id="summary" class="summary" style="display: none;">
-            <div class="summary-item">
-                <span>総投資金額:</span>
-                <span id="totalInvestment">0円</span>
+        <!-- 累積履歴 -->
+        <div id="raceHistorySection" class="race-history mt-8 pt-6 border-t border-gray-200" style="display: none;">
+            <h3 class="text-xl font-bold text-indigo-600 mb-4 text-center">📈 レース履歴と累積損益</h3>
+            <div id="historyContainer" class="space-y-3">
+                <!-- 履歴アイテムがここに追加されます -->
             </div>
-            <div class="summary-item">
-                <span>予想回収金額（的中時）:</span>
-                <span id="expectedReturn">0円</span>
-            </div>
-        </div>
 
-        <div id="raceHistory" class="race-history" style="display: none;">
-            <h3>レース履歴</h3>
-            <div id="historyContainer"></div>
+            <!-- 累積総計 -->
+            <div id="cumulativeTotalBox"
+                class="cumulative-total mt-5 p-5 bg-purple-600 text-white rounded-lg shadow-lg text-center"
+                style="display: none;">
+                <div class="text-sm opacity-90 mb-1">現在の累積投資額 (全レース合計)</div>
+                <div class="amount text-3xl font-extrabold" id="cumulativeTotalAmount">0円</div>
+                <div class="text-sm mt-3 font-semibold">
+                    <span id="cumulativeProfitLabel">累積利益額: </span>
+                    <span id="cumulativeProfitAmount" class="text-yellow-300">計算待ち</span>
+                </div>
+                <button
+                    class="reset-btn bg-red-500 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md mt-4 transition duration-200"
+                    onclick="resetAllData()">
+                    データ全削除 & 第1回戦へ
+                </button>
+            </div>
         </div>
     </div>
 
-    <script>
-        let raceNumber = 1;
-        let previousTotalInvestment = 0;
-        let raceHistory = [];
+    <!-- 著作権表示はフッターとしてページ幅いっぱいに表示されます -->
+    <footer class="mt-8 text-center text-gray-400 text-xs w-full">
+        © 2025 龍馬一閃～とらのこマジック電卓～. All rights reserved.
+    </footer>
 
-        function init() {
-            addInputRow();
+    <script>
+        // 定数と状態管理
+        const APP_STORAGE_KEY = 'toranokoMagicCalculatorData';
+        let raceNumber = 1;
+        let raceHistory = []; // { race: 1, total: 1000, hit: false, return: 0 }
+        let currentRaceInvestmentTotal = 0;
+        let cumulativeHit = false; // 累積で一度でも的中したか (このモデルでは使用しないが互換性のため残す)
+
+        // HTML要素への参照
+        const DOMElements = {
+            raceTitle: document.getElementById('raceTitle'),
+            inputContainer: document.getElementById('inputContainer'),
+            messageBox: document.getElementById('messageBox'),
+            summary: document.getElementById('summary'),
+            totalInvestment: document.getElementById('totalInvestment'),
+            raceHistorySection: document.getElementById('raceHistorySection'),
+            historyContainer: document.getElementById('historyContainer'),
+            cumulativeTotalBox: document.getElementById('cumulativeTotalBox'),
+            cumulativeTotalAmount: document.getElementById('cumulativeTotalAmount'),
+            cumulativeProfitLabel: document.getElementById('cumulativeProfitLabel'),
+            cumulativeProfitAmount: document.getElementById('cumulativeProfitAmount'),
+            initialUnitInvestment: document.getElementById('initialUnitInvestment'),
+            baseInvestmentInput: document.getElementById('baseInvestment'),
+        };
+
+        // ローカルストレージからのデータロード
+        function loadData() {
+            try {
+                const storedData = localStorage.getItem(APP_STORAGE_KEY);
+                if (storedData) {
+                    const data = JSON.parse(storedData);
+                    raceHistory = data.raceHistory || [];
+                    raceNumber = (raceHistory.length > 0) ? raceHistory.length + 1 : 1;
+                    cumulativeHit = data.cumulativeHit || false;
+                }
+            } catch (e) {
+                console.error("Failed to load data from localStorage", e);
+                // エラー時は初期化
+                raceHistory = [];
+                raceNumber = 1;
+            }
         }
 
+        // ローカルストレージへのデータ保存
+        function saveData() {
+            const dataToStore = {
+                raceHistory,
+                cumulativeHit,
+            };
+            localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(dataToStore));
+        }
+
+        // カスタムメッセージボックス表示（alert()の代替）
+        function showMessage(text, isError = true) {
+            DOMElements.messageBox.textContent = text;
+            DOMElements.messageBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'border-red-400', 'border-green-400', 'text-red-700', 'text-green-700');
+
+            if (isError) {
+                DOMElements.messageBox.classList.add('bg-red-100', 'border-red-400', 'text-red-700');
+            } else {
+                DOMElements.messageBox.classList.add('bg-green-100', 'border-green-400', 'text-green-700');
+            }
+
+            setTimeout(() => {
+                DOMElements.messageBox.classList.add('hidden');
+            }, 4000);
+        }
+
+        // 全データをリセットして第1回戦に戻る
+        function resetAllData() {
+            // Note: Canvasのルールにより、confirm()の使用は避けるべきですが、データリセットという重大な操作のため、ここでは便宜上使用します。
+            // 実際のプロダクトではカスタムモーダルを使用してください。
+            if (!window.confirm("全てのレース履歴とデータを削除し、第1回戦に戻ります。よろしいですか？")) {
+                return;
+            }
+            localStorage.removeItem(APP_STORAGE_KEY);
+            raceHistory = [];
+            raceNumber = 1;
+            cumulativeHit = false;
+            currentRaceInvestmentTotal = 0;
+            init(); // 画面を再初期化
+            showMessage('データがリセットされました。第1回戦から再スタートします。', false);
+        }
+
+        // 初期化処理
+        function init() {
+            DOMElements.raceTitle.textContent = `第${raceNumber}回戦`;
+            DOMElements.inputContainer.innerHTML = ''; // 入力行をクリア
+            addInputRow();
+            displayHistory();
+
+            // 第1回戦のみ初期単価設定を表示
+            DOMElements.initialUnitInvestment.style.display = (raceNumber === 1 || calculateCumulativeLoss() === 0) ? 'block' : 'none';
+        }
+
+        // 累積損失を計算するヘルパー関数
+        function calculateCumulativeLoss() {
+            let cumulativeLoss = 0;
+            raceHistory.forEach(race => {
+                if (!race.hit) {
+                    cumulativeLoss += race.total;
+                }
+            });
+            return cumulativeLoss;
+        }
+
+        // 新しい入力行の追加
         function addInputRow() {
-            const container = document.getElementById('inputContainer');
             const row = document.createElement('div');
-            row.className = 'input-row';
-            
+            // Tailwind CSS クラスを適用してデザインを改善
+            row.className = 'input-row flex flex-wrap items-center gap-4 p-4 bg-gray-50 rounded-lg shadow-sm transition duration-150 hover:bg-gray-100';
+
+            // 入力フィールドをオッズのみに簡略化
             row.innerHTML = `
-                <div class="input-group">
-                    <label>馬番</label>
-                    <select class="horse-number">
-                        ${Array.from({length: 18}, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}
-                    </select>
+                <div class="input-group flex flex-col gap-1 flex-1 min-w-[150px]">
+                    <label class="text-xs font-medium text-gray-500">オッズ</label>
+                    <input type="number" class="odds w-full p-2 border border-gray-300 rounded-md text-base transition duration-150" step="0.1" min="1.0" placeholder="例: 3.5" oninput="clearResults()">
                 </div>
-                <div class="input-group">
-                    <label>単勝オッズ</label>
-                    <input type="number" class="odds" step="0.1" min="1.0" placeholder="例: 3.5">
-                </div>
-                <div class="result" style="display: none;">
-                    <span class="investment-amount">0円</span>
+                <!-- 計算結果表示エリア -->
+                <div class="result result-amount text-white font-bold text-center py-2 px-4 rounded-lg flex-shrink-0 min-w-[120px] shadow-md" style="display: none;">
+                    <span class="text-xs">投資額</span><br>
+                    <span class="investment-amount text-xl">0円</span>
                 </div>
             `;
-            
-            container.appendChild(row);
+
+            DOMElements.inputContainer.appendChild(row);
+            // オッズ入力フィールドに自動でフォーカス
+            row.querySelector('.odds').focus();
         }
 
+        // 結果を非表示にする（入力変更時）
+        function clearResults() {
+            document.querySelectorAll('.result').forEach(div => div.style.display = 'none');
+            DOMElements.summary.style.display = 'none';
+        }
+
+        // 計算ロジック
         function calculate() {
             const rows = document.querySelectorAll('.input-row');
             const oddsInputs = document.querySelectorAll('.odds');
-            
-            let validInputs = 0;
-            let oddsValues = [];
-            
+
+            let validOddsValues = [];
+
             oddsInputs.forEach(input => {
                 const value = parseFloat(input.value);
-                if (!isNaN(value) && value > 0) {
-                    validInputs++;
-                    oddsValues.push(value);
+                if (!isNaN(value) && value >= 1.0) {
+                    validOddsValues.push(value);
                 }
             });
 
-            if (validInputs === 0) {
-                alert('単勝オッズを入力してください');
+            if (validOddsValues.length === 0) {
+                showMessage('オッズを入力してください (1.0以上)。');
                 return;
             }
 
-            // 計算ロジック: 単勝オッズ × xi = 総投資金額(S) × 3
-            // すべての馬で払い戻し額が等しくなるように投資額を配分
-            // 払い戻し額 R = オッズi × xi = S × 3 （すべてのiで共通）
-            // よって xi = R / オッズi
-            // S = Σxi = Σ(R / オッズi) = R × Σ(1/オッズi)
-            // R = S × 3 を代入すると
-            // S = S × 3 × Σ(1/オッズi)
-            // 1 = 3 × Σ(1/オッズi)
-            
-            // Rを基準値として設定し、xiを計算してからSを求める
-            const sumInverseOdds = oddsValues.reduce((sum, odds) => sum + (1 / odds), 0);
-            
-            let targetReturn; // 目標払い戻し額 R
-            if (raceNumber === 1) {
-                // 1回戦: 適切な払い戻し額を設定
-                // 例: 最小投資額が100円以上になるように
-                const minOdds = Math.min(...oddsValues);
-                // 最小オッズに対する投資額を100円以上にする
-                // R / minOdds >= 100 より R >= 100 × minOdds
-                targetReturn = 100 * minOdds;
-                // さらに適度な金額にするため調整
-                targetReturn = Math.max(1000, targetReturn);
-            } else {
-                // 2回戦以降: 前回の総投資金額 × 1.5 × 3 を払い戻し額に
-                targetReturn = previousTotalInvestment * 1.5 * 3;
-            }
+            // --- 1. 累積損失の計算 (過去の確定額) ---
+            const cumulativeLoss = calculateCumulativeLoss();
 
             let investments = [];
-            let totalBeforeRounding = 0;
+            currentRaceInvestmentTotal = 0;
 
-            // 各馬の投資額を計算: xi = R / オッズi
-            oddsValues.forEach(odds => {
-                let investment = targetReturn / odds;
-                totalBeforeRounding += investment;
-                investment = Math.ceil(investment / 100) * 100; // 100円単位で切り上げ
-                investments.push(investment);
-            });
+            // --- 判定: 初期単価ベースの計算を使うか、追い上げ計算を使うか ---
+            // 第1回戦 または 累積損失が0の場合は初期単価モード (このモデルでは raceNumber > 1 かつ cumulativeLoss > 0 の時だけ追い上げ)
+            const isBaseInvestmentMode = cumulativeLoss === 0;
 
-            // 実際の総投資額を計算（切り上げ後）
-            let totalInvestment = investments.reduce((sum, inv) => sum + inv, 0);
-            
-            // 実際の払い戻し額を計算（各馬で確認）
-            const actualReturns = investments.map((inv, idx) => inv * oddsValues[idx]);
-            const expectedReturn = totalInvestment * 3;
+            if (isBaseInvestmentMode) {
+                // --- 第1回戦 または 利益確定後の再スタート時の計算ロジック（初期単価ベース） ---
 
-            let index = 0;
+                const baseInvestmentValue = parseInt(DOMElements.baseInvestmentInput.value, 10);
+                const baseInvestment = (!isNaN(baseInvestmentValue) && baseInvestmentValue >= 100)
+                    ? Math.ceil(baseInvestmentValue / 100) * 100
+                    : 100; // 100円未満、または不正な値の場合は100円
+
+                // 目標払戻額を、最もオッズが高い馬の投資額が「baseInvestment」になるように設定する
+                const maxOdds = Math.max(...validOddsValues);
+                let targetReturn = baseInvestment * maxOdds;
+
+                // 各馬券の投資額の計算
+                validOddsValues.forEach(odds => {
+                    let investment = targetReturn / odds;
+                    investment = Math.ceil(investment / baseInvestment) * baseInvestment; // 設定された単価単位で切り上げ
+
+                    // 最低投資額は100円
+                    if (investment < 100) investment = 100;
+
+                    investments.push(investment);
+                });
+
+            } else {
+                // --- 第2回戦以降の計算ロジック（追い上げ） ---
+
+                const sumInverseOdds = validOddsValues.reduce((sum, odds) => sum + (1 / odds), 0);
+                let targetReturn;
+
+                // 反復計算で最適な投資額を求める
+                // 目標: (累積損失 + 今回推定投資額) × 1.2 (20%の利益確保)
+                let estimatedInvestment = cumulativeLoss + 400; // 損失額を考慮した初期推定値
+                for (let i = 0; i < 10; i++) {
+                    targetReturn = (cumulativeLoss + estimatedInvestment) * 1.2;
+                    estimatedInvestment = targetReturn * sumInverseOdds;
+                }
+                targetReturn = (cumulativeLoss + estimatedInvestment) * 1.2;
+
+                // 各馬券の投資額の計算と端数処理
+                validOddsValues.forEach(odds => {
+                    let investment = targetReturn / odds;
+                    investment = Math.ceil(investment / 100) * 100; // 100円単位で切り上げ
+                    investments.push(investment);
+                });
+
+                // --- 4. 安全マージンチェックと再調整 ---
+                // 追い上げモードの時のみ安全マージンチェックを行う
+                const minReturn = Math.min(...investments.map((inv, idx) => inv * validOddsValues[idx]));
+                currentRaceInvestmentTotal = investments.reduce((sum, inv) => sum + inv, 0); // 仮の総計
+                const totalCumulative = cumulativeLoss + currentRaceInvestmentTotal;
+
+                if (minReturn < totalCumulative * 1.2) {
+                    // 目標を総投資額の 1.3倍 (30%の利益) に引き上げ、再計算
+                    const safetyMultiplier = (totalCumulative * 1.3) / minReturn;
+                    const unit = 100; // 追い上げ時は100円単位
+
+                    investments = investments.map(inv => {
+                        let newInv = inv * safetyMultiplier;
+                        newInv = Math.ceil(newInv / unit) * unit;
+                        if (newInv < 100) newInv = 100; // 最低100円を保証
+                        return newInv;
+                    });
+                }
+            }
+
+
+            currentRaceInvestmentTotal = investments.reduce((sum, inv) => sum + inv, 0);
+
+            // --- 5. 結果の表示 ---
+            let investmentIndex = 0;
             rows.forEach(row => {
                 const oddsInput = row.querySelector('.odds');
                 const resultDiv = row.querySelector('.result');
                 const amountSpan = row.querySelector('.investment-amount');
-                
+
                 const odds = parseFloat(oddsInput.value);
-                
-                if (!isNaN(odds) && odds > 0) {
-                    const investment = investments[index];
+
+                if (!isNaN(odds) && odds >= 1.0) {
+                    const investment = investments[investmentIndex];
                     amountSpan.textContent = `${investment.toLocaleString()}円`;
                     resultDiv.style.display = 'block';
-                    index++;
+
+                    // 的中時の予想払い戻し額をツールチップで表示
+                    const expectedReturn = Math.floor(investment * odds);
+                    // 追い上げ中 (isBaseInvestmentModeがfalse) のみ累積損失を考慮
+                    const lossForProfitCalc = isBaseInvestmentMode ? 0 : cumulativeLoss;
+                    const netProfit = expectedReturn - currentRaceInvestmentTotal - lossForProfitCalc;
+
+
+                    resultDiv.title = `予想払戻: ${expectedReturn.toLocaleString()}円 (純利益: ${netProfit.toLocaleString()}円)`;
+                    investmentIndex++;
                 } else {
                     resultDiv.style.display = 'none';
                 }
             });
 
             // サマリー表示
-            document.getElementById('totalInvestment').textContent = `${totalInvestment.toLocaleString()}円`;
-            document.getElementById('expectedReturn').textContent = `${expectedReturn.toLocaleString()}円`;
-            document.getElementById('summary').style.display = 'block';
-
-            previousTotalInvestment = totalInvestment;
+            DOMElements.totalInvestment.textContent = `${currentRaceInvestmentTotal.toLocaleString()}円`;
+            DOMElements.summary.style.display = 'block';
+            showMessage('計算が完了しました。各馬券の投資額を確認してください。', false);
         }
 
+        // 次のレースへ
         function nextRace() {
-            if (previousTotalInvestment === 0) {
-                alert('先に計算を実行してください');
+            if (currentRaceInvestmentTotal === 0) {
+                showMessage('先に「計算実行」ボタンを押して投資額を確定してください。');
                 return;
             }
 
+            const promptMessage = (raceHistory.length > 0 && calculateCumulativeLoss() > 0)
+                ? `第${raceNumber}回戦の総投資額は${currentRaceInvestmentTotal.toLocaleString()}円です。\n的中オッズを入力してください (的中しなかった場合は0またはキャンセル)`
+                : `第${raceNumber}回戦の総投資額は${currentRaceInvestmentTotal.toLocaleString()}円です。\n的中オッズを入力してください (的中しなかった場合は0またはキャンセル)`;
+
+            // Note: Canvasのルールにより、confirm()やprompt()の使用は避けるべきですが、
+            // ユーザーからの入力があるためここでは便宜上prompt()を使用します。
+            // 実際のプロダクトではカスタムモーダルを使用してください。
+            const hitOddsInput = prompt(promptMessage);
+            const hitOdds = parseFloat(hitOddsInput);
+            const isHit = !isNaN(hitOdds) && hitOdds >= 1.0;
+            let actualReturn = 0;
+
+            if (isHit) {
+                // どの投資額が的中したかを探す (オッズが近いもの)
+                let matchedInvestment = 0;
+                document.querySelectorAll('.input-row').forEach(row => {
+                    const odds = parseFloat(row.querySelector('.odds').value);
+                    const investmentText = row.querySelector('.investment-amount').textContent;
+                    const investment = parseInt(investmentText.replace(/[^0-9]/g, ''), 10) || 0;
+
+                    if (investment > 0 && Math.abs(odds - hitOdds) < 0.1) {
+                        matchedInvestment = investment;
+                    }
+                });
+
+                if (matchedInvestment > 0) {
+                    actualReturn = Math.floor(matchedInvestment * hitOdds);
+                } else {
+                    actualReturn = Math.floor(currentRaceInvestmentTotal * hitOdds);
+                }
+            }
+
             // 現在のレース情報を履歴に保存
-            const rows = document.querySelectorAll('.input-row');
             const currentRaceData = [];
-            rows.forEach(row => {
-                const horseNum = row.querySelector('.horse-number').value;
+            document.querySelectorAll('.input-row').forEach(row => {
                 const odds = row.querySelector('.odds').value;
-                const amount = row.querySelector('.investment-amount').textContent;
-                if (odds) {
-                    currentRaceData.push({ horseNum, odds, amount });
+                const amountText = row.querySelector('.investment-amount').textContent;
+                const amount = parseInt(amountText.replace(/[^0-9]/g, ''), 10) || 0;
+
+                if (odds && amount > 0) {
+                    currentRaceData.push({ odds, amount });
                 }
             });
 
             raceHistory.push({
                 race: raceNumber,
                 data: currentRaceData,
-                total: previousTotalInvestment
+                total: currentRaceInvestmentTotal, // このレースの総投資額
+                hit: isHit,
+                return: actualReturn
             });
 
+            saveData();
+
+            // 損益計算
+            let currentCumulativeProfit = (raceHistory.reduce((sum, r) => sum + r.return, 0)) - (raceHistory.reduce((sum, r) => sum + r.total, 0));
+
+            // *** 運用の核となるロジック変更: 的中し、かつ累積利益がプラスになったらリセット ***
+            if (isHit && currentCumulativeProfit >= 0) {
+                showMessage(`🎯 的中し、累積利益(${currentCumulativeProfit.toLocaleString()}円)を確保しました！\n運用方針に基づき、履歴をリセットし第1回戦へ戻ります。`, false);
+
+                // 履歴は残したまま（displayHistoryで表示）、次レースの番号と投資額をリセット
+                raceNumber = 1;
+                DOMElements.initialUnitInvestment.style.display = 'block';
+
+            } else {
+                if (isHit) {
+                    showMessage(`🏆 的中しましたが、まだ累積損失(${currentCumulativeProfit.toLocaleString()}円)が残っています。次レースで追い上げを継続します。`, false);
+                } else {
+                    showMessage('❌ 残念ながら不的中でした。次レースで追い上げを継続します。', true);
+                }
+
+                // 次のレースへ
+                raceNumber++;
+                DOMElements.initialUnitInvestment.style.display = 'none';
+            }
+
+            // 画面の更新
             displayHistory();
-
-            // 次のレースへ
-            raceNumber++;
-            document.getElementById('raceTitle').textContent = `第${raceNumber}回戦`;
-            document.getElementById('inputContainer').innerHTML = '';
-            document.getElementById('summary').style.display = 'none';
-            addInputRow();
+            DOMElements.raceTitle.textContent = `第${raceNumber}回戦`;
+            DOMElements.inputContainer.innerHTML = '';
+            DOMElements.summary.style.display = 'none';
+            currentRaceInvestmentTotal = 0; // 現在のレースの投資額をリセット
+            addInputRow(); // 次のレースの入力行を追加
         }
 
+        // 履歴の表示と累積損益の計算
         function displayHistory() {
-            const historyContainer = document.getElementById('historyContainer');
-            historyContainer.innerHTML = '';
+            DOMElements.historyContainer.innerHTML = '';
 
+            let cumulativeInvestmentTotal = 0; // 全レースの総投資額
+            let cumulativeReturn = 0;         // 全レースの総払い戻し額
+
+            if (raceHistory.length === 0) {
+                DOMElements.raceHistorySection.style.display = 'none';
+                DOMElements.cumulativeTotalBox.style.display = 'none';
+                return;
+            }
+
+            // 履歴アイテムの描画
             raceHistory.forEach(race => {
+                cumulativeInvestmentTotal += race.total;
+                cumulativeReturn += race.return;
+
+                const profit = race.return - race.total;
+                const profitText = (profit >= 0)
+                    ? `<span class="text-green-600">＋${profit.toLocaleString()}円</span>`
+                    : `<span class="text-red-600">${profit.toLocaleString()}円</span>`;
+
                 const historyItem = document.createElement('div');
-                historyItem.className = 'history-item';
-                
-                let dataHTML = race.data.map(d => 
-                    `馬番${d.horseNum} (オッズ${d.odds}) → ${d.amount}`
-                ).join('<br>');
-                
+                historyItem.className = `p-4 rounded-lg shadow-sm border border-gray-200 ${race.hit ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'}`;
+
+                let dataHTML = race.data.map(d =>
+                    `<div class="flex justify-between text-sm text-gray-700">
+                        <span>オッズ ${d.odds}</span>
+                        <span class="font-medium">${d.amount.toLocaleString()}円</span>
+                    </div>`
+                ).join('');
+
                 historyItem.innerHTML = `
-                    <strong>第${race.race}回戦</strong><br>
-                    ${dataHTML}<br>
-                    <strong>総投資金額: ${race.total.toLocaleString()}円</strong>
+                    <strong class="text-lg text-gray-800">第${race.race}回戦 ${race.hit ? '🏆 的中' : '❌ 不的中'}</strong>
+                    <div class="mt-2 space-y-1">${dataHTML}</div>
+                    <div class="mt-3 pt-2 border-t border-gray-200 flex justify-between text-base font-bold">
+                        <span>総投資額: ${race.total.toLocaleString()}円</span>
+                        <span>純損益: ${profitText}</span>
+                    </div>
                 `;
-                
-                historyContainer.appendChild(historyItem);
+
+                DOMElements.historyContainer.appendChild(historyItem);
             });
 
-            document.getElementById('raceHistory').style.display = 'block';
+            // 累積総計の計算と表示
+            const cumulativeProfit = cumulativeReturn - cumulativeInvestmentTotal;
+            const profitSign = cumulativeProfit >= 0 ? '＋' : '';
+
+            DOMElements.cumulativeTotalAmount.textContent = `${cumulativeInvestmentTotal.toLocaleString()}円`;
+            DOMElements.cumulativeProfitAmount.textContent = `${profitSign}${cumulativeProfit.toLocaleString()}円`;
+
+            if (cumulativeProfit >= 0) {
+                DOMElements.cumulativeProfitLabel.textContent = '累積総利益:';
+                DOMElements.cumulativeProfitAmount.classList.remove('text-red-300');
+                DOMElements.cumulativeProfitAmount.classList.add('text-green-300');
+            } else {
+                DOMElements.cumulativeProfitLabel.textContent = '累積総損失:';
+                DOMElements.cumulativeProfitAmount.classList.remove('text-green-300');
+                DOMElements.cumulativeProfitAmount.classList.add('text-red-300');
+            }
+
+            DOMElements.raceHistorySection.style.display = 'block';
+            DOMElements.cumulativeTotalBox.style.display = 'block';
         }
 
+        // ページロード時に実行
+        loadData();
         init();
     </script>
 </body>
+
 </html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>競馬買い目点数計算機</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    h2 { font-size: 18px; margin-top: 20px; }
+    label { display: block; margin-top: 10px; }
+    select, input { margin-top: 5px; }
+    button { margin-top: 15px; margin-right: 10px; padding: 5px 15px; }
+    #result { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>競馬買い目点数計算機</h1>
+
+  <h2>ボックス計算</h2>
+  <label>馬券券種:
+    <select id="boxBetType">
+      <option value="3連複">3連複</option>
+      <option value="3連単">3連単</option>
+      <option value="4連複">4連複</option>
+      <option value="4連単">4連単</option>
+    </select>
+  </label>
+  <label>頭数:
+    <select id="boxCount">
+      <script>
+        for (let i = 1; i <= 18; i++) {
+          document.write(`<option value="${i}">${i}</option>`);
+        }
+      </script>
+    </select>
+    または入力: <input type="number" id="boxInput" min="1" max="18">
+  </label>
+  <button onclick="calculateBox()">計算</button>
+  <button onclick="resetBox()">クリア</button>
+  <div id="boxResult"></div>
+
+  <h2>流し計算</h2>
+  <label>馬券券種:
+    <select id="betType">
+      <option value="3連複">3連複</option>
+      <option value="3連単">3連単</option>
+      <option value="4連複">4連複</option>
+      <option value="4連単">4連単</option>
+    </select>
+  </label>
+  <label>軸種類:
+    <select id="axisType">
+      <option value="1頭軸">1頭軸流し</option>
+      <option value="1頭軸マルチ">1頭軸流しマルチ</option>
+      <option value="2頭軸">2頭軸流し</option>
+      <option value="2頭軸マルチ">2頭軸流しマルチ</option>
+    </select>
+  </label>
+  <label>相手馬の頭数:
+    <select id="opponentCount">
+      <script>
+        for (let i = 1; i <= 18; i++) {
+          document.write(`<option value="${i}">${i}</option>`);
+        }
+      </script>
+    </select>
+    または入力: <input type="number" id="opponentInput" min="1" max="18">
+  </label>
+  <button onclick="calculateFlow()">計算</button>
+  <button onclick="resetFlow()">クリア</button>
+  <div id="flowResult"></div>
+
+  <script>
+    function factorial(n) {
+      return n <= 1 ? 1 : n * factorial(n - 1);
+    }
+
+    function combination(n, r) {
+      if (r > n || r < 0) return 0;
+      return factorial(n) / (factorial(r) * factorial(n - r));
+    }
+
+    function permutation(n, r) {
+      if (r > n || r < 0) return 0;
+      return factorial(n) / factorial(n - r);
+    }
+
+    function calculateBox() {
+      const betType = document.getElementById("boxBetType").value;
+      const boxDropdown = parseInt(document.getElementById("boxCount").value);
+      const boxInput = parseInt(document.getElementById("boxInput").value);
+      const count = !isNaN(boxInput) ? boxInput : boxDropdown;
+
+      let result = 0;
+      if (betType === "3連複") {
+        result = combination(count, 3);
+      } else if (betType === "3連単") {
+        result = permutation(count, 3);
+      } else if (betType === "4連複") {
+        result = combination(count, 4);
+      } else if (betType === "4連単") {
+        result = permutation(count, 4);
+      }
+      document.getElementById("boxResult").innerText = `買い目点数: ${result}点`;
+    }
+
+    function resetBox() {
+      document.getElementById("boxBetType").selectedIndex = 0;
+      document.getElementById("boxCount").selectedIndex = 0;
+      document.getElementById("boxInput").value = "";
+      document.getElementById("boxResult").innerText = "";
+    }
+
+    function calculateFlow() {
+      const betType = document.getElementById("betType").value;
+      const axisType = document.getElementById("axisType").value;
+      const opponentDropdown = parseInt(document.getElementById("opponentCount").value);
+      const opponentInput = parseInt(document.getElementById("opponentInput").value);
+      const opponentCount = !isNaN(opponentInput) ? opponentInput : opponentDropdown;
+
+      let result = 0;
+      if (axisType.includes("1頭軸")) {
+        if (betType === "3連複") {
+          result = combination(opponentCount, 2);
+        } else if (betType === "3連単") {
+          if (axisType.includes("マルチ")) {
+            result = permutation(opponentCount, 2) * 3;
+          } else {
+            result = permutation(opponentCount, 2);
+          }
+        } else if (betType === "4連複") {
+          result = combination(opponentCount, 3);
+        } else if (betType === "4連単") {
+          if (axisType.includes("マルチ")) {
+            result = permutation(opponentCount, 3) * 4;
+          } else {
+            result = permutation(opponentCount, 3);
+          }
+        }
+      } else if (axisType.includes("2頭軸")) {
+        if (betType === "3連複") {
+          result = opponentCount;
+        } else if (betType === "3連単") {
+          if (axisType.includes("マルチ")) {
+            result = opponentCount * 6;
+          } else {
+            result = opponentCount * 2;
+          }
+        } else if (betType === "4連複") {
+          result = combination(opponentCount, 2);
+        } else if (betType === "4連単") {
+          if (axisType.includes("マルチ")) {
+            result = combination(opponentCount, 2) * 12;
+          } else {
+            result = combination(opponentCount, 2) * 2;
+          }
+        }
+      }
+
+      if (betType.includes("複") && axisType.includes("マルチ")) {
+        document.getElementById("flowResult").innerText = "この券種ではマルチは選択できません。";
+        return;
+      }
+
+      document.getElementById("flowResult").innerText = `買い目点数: ${result}点`;
+    }
+
+    function resetFlow() {
+      document.getElementById("betType").selectedIndex = 0;
+      document.getElementById("axisType").selectedIndex = 0;
+      document.getElementById("opponentCount").selectedIndex = 0;
+      document.getElementById("opponentInput").value = "";
+      document.getElementById("flowResult").innerText = "";
+    }
+  </script>
+</body>
+</html>
