@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>とらのこマジック電卓</title>
-    <!-- Tailwind CSSを読み込み -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         /* 結果表示の色を緑に設定 */
@@ -20,13 +19,24 @@
             /* indigo-500 */
             box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
         }
+
+        /* 新しいボタン配置のためのスタイル調整 */
+        .primary-buttons-container {
+            /* 画面幅全体を使うように設定 */
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        /* 各ボタンが幅いっぱいに広がるように設定 */
+        .primary-buttons-container button {
+            width: 100%;
+        }
     </style>
 </head>
-<!-- bodyのflex設定を削除し、コンテンツ中央寄せはdiv側で行うように変更 -->
 
 <body class="bg-gray-100 min-h-screen p-4 font-sans"
     style="background: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);">
-    <!-- mx-autoを追加してコンテンツを中央寄せ -->
     <div class="container w-full max-w-2xl bg-white rounded-xl shadow-2xl p-6 md:p-8 mx-auto">
         <h1 class="text-3xl font-extrabold text-center text-indigo-600 mb-2">
             🐴とらのこマジック電卓🐴
@@ -38,12 +48,10 @@
         <div class="race-section">
             <div class="race-title text-center text-purple-700 text-2xl font-bold mb-4" id="raceTitle">第1回戦</div>
 
-            <!-- メッセージ表示エリア -->
             <div id="messageBox"
                 class="hidden p-3 mb-4 rounded-lg bg-red-100 border border-red-400 text-red-700 text-sm font-medium"
                 role="alert"></div>
 
-            <!-- 初期投資単価設定エリア (第1回戦のみ表示) -->
             <div id="initialUnitInvestment" class="p-4 mb-4 bg-blue-50 border border-blue-300 rounded-lg">
                 <label for="baseInvestment" class="block text-sm font-bold text-blue-700 mb-2">
                     初期単価 (1馬券あたりの基準投資額)
@@ -55,28 +63,28 @@
             </div>
 
             <div id="inputContainer" class="space-y-3">
-                <!-- 入力行がここに追加されます -->
             </div>
 
-            <div class="button-group flex flex-wrap gap-3 justify-center mt-6">
+            <div class="mt-4 mb-6">
                 <button
-                    class="add-btn bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
+                    class="add-btn w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
                     onclick="addInputRow()">
-                    <span class="text-xl leading-none mr-1">＋</span> 馬を追加
+                    <span class="text-xl leading-none mr-1">＋</span> **馬を追加**
                 </button>
+            </div>
+            <div class="primary-buttons-container flex flex-wrap gap-3 justify-center mt-6">
                 <button
                     class="calc-btn bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
                     onclick="calculate()">
-                    🎯 計算実行
+                    🎯 **計算実行**
                 </button>
                 <button
                     class="next-btn bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md transition duration-200"
                     onclick="nextRace()">
-                    ▶ 結果入力・次レースへ
+                    ▶ **結果入力・次レースへ**
                 </button>
             </div>
 
-            <!-- 現在のレースのサマリー -->
             <div id="summary"
                 class="summary mt-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 rounded-lg shadow-inner"
                 style="display: none;">
@@ -86,14 +94,11 @@
             </div>
         </div>
 
-        <!-- 累積履歴 -->
         <div id="raceHistorySection" class="race-history mt-8 pt-6 border-t border-gray-200" style="display: none;">
             <h3 class="text-xl font-bold text-indigo-600 mb-4 text-center">📈 レース履歴と累積損益</h3>
             <div id="historyContainer" class="space-y-3">
-                <!-- 履歴アイテムがここに追加されます -->
             </div>
 
-            <!-- 累積総計 -->
             <div id="cumulativeTotalBox"
                 class="cumulative-total mt-5 p-5 bg-purple-600 text-white rounded-lg shadow-lg text-center"
                 style="display: none;">
@@ -112,7 +117,6 @@
         </div>
     </div>
 
-    <!-- 著作権表示はフッターとしてページ幅いっぱいに表示されます -->
     <footer class="mt-8 text-center text-gray-400 text-xs w-full">
         © 2025 龍馬一閃～とらのこマジック電卓～. All rights reserved.
     </footer>
@@ -235,7 +239,6 @@
                     <label class="text-xs font-medium text-gray-500">オッズ</label>
                     <input type="number" class="odds w-full p-2 border border-gray-300 rounded-md text-base transition duration-150" step="0.1" min="1.0" placeholder="例: 3.5" oninput="clearResults()">
                 </div>
-                <!-- 計算結果表示エリア -->
                 <div class="result result-amount text-white font-bold text-center py-2 px-4 rounded-lg flex-shrink-0 min-w-[120px] shadow-md" style="display: none;">
                     <span class="text-xs">投資額</span><br>
                     <span class="investment-amount text-xl">0円</span>
@@ -482,7 +485,7 @@
             DOMElements.historyContainer.innerHTML = '';
 
             let cumulativeInvestmentTotal = 0; // 全レースの総投資額
-            let cumulativeReturn = 0;         // 全レースの総払い戻し額
+            let cumulativeReturn = 0;          // 全レースの総払い戻し額
 
             if (raceHistory.length === 0) {
                 DOMElements.raceHistorySection.style.display = 'none';
